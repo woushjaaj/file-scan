@@ -419,11 +419,47 @@
       return sameCat.slice(0, limit);
     }
 
+    function encodeFragmentPart(str) {
+      return encodeURIComponent(str)
+        .replace(/-/g, '%2D')
+        .replace(/,/g, '%2C')
+        .replace(/&/g, '%26');
+    }
+
+    function buildWikiUrl(item) {
+      if (item.wiki) {
+        return { url: item.wiki, label: 'Article Wikipédia ↗' };
+      }
+      const base = 'https://fr.wikipedia.org/wiki/Liste_d%27extensions_de_fichiers';
+      const section = /^[a-z]/i.test(item.ext) ? item.ext[0].toUpperCase() : '#';
+      if (item.source === 'wikipedia' && item.descriptions && item.descriptions.length) {
+        const rawDesc = item.descriptions[0].trim();
+        const firstChunk = rawDesc.split(/[.!;()\n]/)[0].trim();
+        const words = firstChunk.split(/\s+/).filter(Boolean).slice(0, 5).join(' ');
+        const start = encodeFragmentPart(item.display);
+        if (words && words.length >= 4) {
+          const end = encodeFragmentPart(words);
+          return {
+            url: `${base}#${section}:~:text=${start},${end}`,
+            label: 'Voir surligné sur la liste ↗'
+          };
+        }
+        return {
+          url: `${base}#${section}:~:text=${start}`,
+          label: 'Voir surligné sur la liste ↗'
+        };
+      }
+      return {
+        url: `${base}#${section}`,
+        label: 'Liste Wikipédia ↗'
+      };
+    }
+
     function renderDetailHtml(item, isModal = false) {
       const risk = RISK_INFO[item.risk] || RISK_INFO['Sûr'];
       const icon = CAT_ICONS[item.category] || '📄';
       const related = getRelatedExtensions(item);
-      const wikiUrl = item.wiki || `https://fr.wikipedia.org/wiki/Liste_d%27extensions_de_fichiers#${item.ext[0].match(/[a-z]/i) ? item.ext[0].toUpperCase() : '#'}`;
+      const wikiRef = buildWikiUrl(item);
       const headingTag = isModal ? 'h2' : 'h2';
 
       const meaningsHtml = item.descriptions.length === 1
@@ -501,8 +537,8 @@
             <div class="p-3 rounded-xl bg-[var(--background)] border border-[var(--border)]">
               <div class="text-xs text-[var(--muted-foreground)]">Référence</div>
               <div class="mt-0.5">
-                <a href="${escapeHtml(wikiUrl)}" target="_blank" rel="noopener noreferrer" class="text-xs font-medium text-[var(--link)] underline hover:opacity-80">
-                  ${item.wiki ? 'Article Wikipédia ↗' : 'Liste Wikipédia ↗'}
+                <a href="${escapeHtml(wikiRef.url)}" target="_blank" rel="noopener noreferrer" class="text-xs font-medium text-[var(--link)] underline hover:opacity-80">
+                  ${escapeHtml(wikiRef.label)}
                 </a>
               </div>
             </div>
