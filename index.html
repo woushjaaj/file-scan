@@ -435,18 +435,24 @@
       if (item.source === 'wikipedia' && item.descriptions && item.descriptions.length) {
         const rawDesc = item.descriptions[0].trim();
         const firstChunk = rawDesc.split(/[.!;()\n]/)[0].trim();
-        const words = firstChunk.split(/\s+/).filter(Boolean).slice(0, 5).join(' ');
-        const start = encodeFragmentPart(item.display);
-        if (words && words.length >= 4) {
-          const end = encodeFragmentPart(words);
+        const startWords = firstChunk.split(/\s+/).filter(Boolean).slice(0, 4).join(' ');
+        const startPhrase = startWords ? `${item.display}, ${startWords}` : item.display;
+        const start = encodeFragmentPart(startPhrase);
+
+        // If the description is longer than the start phrase, highlight through the end of the line
+        const allClean = rawDesc.replace(/[.!?\s)]+$/, '').trim();
+        const endChunk = allClean.split(/[.;!()\n]/).pop().trim().replace(/^[:,\s]+/, '');
+        const endWords = endChunk.split(/\s+/).filter(Boolean).slice(-3).join(' ');
+        if (rawDesc.split(/\s+/).length > 5 && endWords && endWords.length >= 4 && !firstChunk.endsWith(endWords)) {
+          const end = encodeFragmentPart(endWords);
           return {
             url: `${base}#${section}:~:text=${start},${end}`,
-            label: 'Voir surligné sur la liste ↗'
+            label: 'Voir sur la liste ↗'
           };
         }
         return {
           url: `${base}#${section}:~:text=${start}`,
-          label: 'Voir surligné sur la liste ↗'
+          label: 'Voir sur la liste ↗'
         };
       }
       return {
