@@ -431,7 +431,7 @@
         return { url: item.wiki, label: 'Article Wikipédia ↗' };
       }
       const base = 'https://fr.wikipedia.org/wiki/Liste_d%27extensions_de_fichiers';
-      const section = /^[a-z]/i.test(item.ext) ? item.ext[0].toUpperCase() : '#';
+      const section = /^[a-z]/i.test(item.ext) ? item.ext[0].toUpperCase() : '';
       if (item.source === 'wikipedia' && item.descriptions && item.descriptions.length) {
         const rawDesc = item.descriptions[0].trim();
         const firstChunk = rawDesc.split(/[.!;()\n]/)[0].trim();
@@ -450,7 +450,7 @@
         };
       }
       return {
-        url: `${base}#${section}`,
+        url: section ? `${base}#${section}` : base,
         label: 'Liste Wikipédia ↗'
       };
     }
